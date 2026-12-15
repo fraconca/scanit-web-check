@@ -66,6 +66,16 @@ Status: 200   Score: 38/100   Grade: F   Checked: 2026-12-15T10:24:07Z
 Failures come first, worst severity first, each with a plain-language
 explanation of why it matters and what to change.
 
+## Updating
+
+```bash
+scanit-web-check update
+```
+
+Downloads the latest release for your platform, verifies its SHA-256
+checksum and replaces the binary in place. Re-running the install
+one-liner does the same thing.
+
 ## Interactive dashboard
 
 ```bash
@@ -260,7 +270,8 @@ Keeping 3 distinct from 1 lets CI tell "the site got worse" apart from
 --version           print version and exit
 ```
 
-And one subcommand: `scanit-web-check history <domain>`.
+Two subcommands: `scanit-web-check history <domain>` and
+`scanit-web-check update`.
 
 ## Development
 
