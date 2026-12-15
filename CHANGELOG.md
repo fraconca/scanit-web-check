@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   failures first, and an export menu.
 - `--export csv|json|txt` with optional `--output`, writing
   `scanit-<host>-<date>.<format>` by default so scans can be shared.
+- Multiple targets: positional arguments or `--file` (one per line),
+  scanned in parallel with `--concurrency`, worst-first summary table
+  and single-file batch exports.
+- `--baseline` diff against a previous JSON export: score movement, new
+  failures and fixed findings per target, regression exits with code 3.
+- `--quiet` for cron: prints only regressions, or failing targets when
+  no baseline is given.
+- `--history` saves scans under `~/.scanit/history/<host>/` and the
+  `history <domain>` command lists the score over time.
 
 ## [0.2.0] - 2026-12-15
 
