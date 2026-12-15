@@ -1,0 +1,5 @@
+/scanit-web-check
+*.test
+*.out
+coverage.out
+.DS_Store

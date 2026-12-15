@@ -1,0 +1,73 @@
+# scanit-web-check
+
+A small Go CLI that reports the **public security posture** of a website:
+response headers, cookie flags, TLS and DNS email authentication.
+
+It only reads what any visitor can see. It does not probe ports, fuzz
+paths or attempt to exploit the target, so it is safe to run against
+sites you operate and useful as a first-pass check before a deeper audit.
+
+Built by [SCANNIT](https://scanit.com.br), cybersecurity applications,
+network security, monitoring and defense of servers and networks.
+
+## Usage
+
+```bash
+go install github.com/fraconca/scanit-web-check/cmd/scanit-web-check@latest
+
+scanit-web-check example.com
+scanit-web-check --json https://example.com
+scanit-web-check --timeout 5s example.com
+```
+
+Example output:
+
+```text
+scanit-web-check: https://example.com
+Status: 200   Score: 38/100   Grade: F
+
+[FAIL] medium Strict-Transport-Security (HSTS) missing
+       Browsers may still try plain HTTP first, which allows downgrade attacks...
+[FAIL] medium Content-Security-Policy (CSP) missing
+       No CSP limits where scripts and resources may load from...
+[PASS] info   TLS version: TLS 1.3
+       Modern TLS version negotiated.
+```
+
+## What it checks
+
+- **Transport**: HTTPS, negotiated TLS version, certificate expiry.
+- **Headers**: HSTS, Content-Security-Policy (including `unsafe-inline`
+  scripts), X-Content-Type-Options, Referrer-Policy, Permissions-Policy,
+  clickjacking protection (X-Frame-Options or CSP `frame-ancestors`) and
+  version disclosure in `Server` / `X-Powered-By`.
+- **Cookies**: `Secure`, `HttpOnly` and explicit `SameSite` per cookie.
+- **DNS email authentication**: SPF presence and permissive `+all`/`?all`,
+  DMARC presence and monitoring-only `p=none` policies.
+
+Findings are scored 0-100 with an A-F grade. Failed findings deduct points
+by severity: high 25, medium 10, low 4. The score is a triage signal, not
+a compliance verdict: a missing header on a static page and on a banking
+app do not carry the same risk.
+
+## Development
+
+No third-party dependencies. Go 1.22 or newer.
+
+```bash
+go test ./...
+go vet ./...
+go run ./cmd/scanit-web-check example.com
+```
+
+## Roadmap
+
+- Redirect chain analysis (HTTP to HTTPS, downgrade hops).
+- TLS certificate chain and hostname details.
+- DKIM selector probing for common selectors.
+- Multiple targets from a file, for fleet checks.
+- Exit code threshold flag for CI gates.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

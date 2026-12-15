@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-15
+
+### Added
+
+- Initial CLI: checks a domain or URL and prints a scored report in text
+  or JSON (`--json`), with `--timeout` and `--version`.
+- Transport checks: HTTPS, TLS version and certificate expiry.
+- Header checks: HSTS, CSP, X-Content-Type-Options, Referrer-Policy,
+  Permissions-Policy, clickjacking protection and version disclosure.
+- Cookie flag checks: `Secure`, `HttpOnly` and explicit `SameSite`.
+- DNS email authentication checks: SPF and DMARC presence and weak
+  policies.
+- Score from 0 to 100 with an A-F grade, weighted by finding severity.
+- Unit tests with local HTTP/TLS test servers and fake DNS lookups.
