@@ -4,8 +4,9 @@ A small Go CLI that checks the **public security posture** of a website and
 turns it into a scored, shareable report: security headers, cookie flags,
 TLS, redirect behaviour, DNS email authentication and more.
 
-Built by [SCANNIT](https://scanit.com.br), with only the Go standard
-library. No dependencies, no telemetry, no account.
+Built by [SCANNIT](https://scanit.com.br). The checks use only the Go
+standard library; the terminal UI uses the Charm stack. No telemetry,
+no account.
 
 By default it only reads what any visitor can see. It does not probe
 ports, fuzz paths or try to exploit the target. The single exception is
@@ -82,10 +83,11 @@ one-liner does the same thing.
 scanit-web-check --tui example.com
 ```
 
-A coloured dashboard with a score bar, failures first, passes after, and
-a menu to export the scan as CSV, JSON or TXT without leaving the
-terminal. The menu is line based on purpose: it works in every terminal,
-over SSH and on Windows, with no extra dependency.
+A full-screen dashboard built with the Charm stack (Bubble Tea, Lip
+Gloss and Huh): score bar, failures first, arrow-key or vim navigation
+through every finding with its explanation, and an export form covering
+all six formats without leaving the terminal. Keys: `↑`/`↓` or `j`/`k`
+to move, `e` to export, `q` to quit.
 
 ## What it checks
 
@@ -275,7 +277,8 @@ Two subcommands: `scanit-web-check history <domain>` and
 
 ## Development
 
-No third-party dependencies. Go 1.22 or newer.
+Go 1.22 or newer. The only dependencies are the Charm libraries
+(Bubble Tea, Lip Gloss, Huh) for the terminal UI.
 
 ```bash
 go test ./...

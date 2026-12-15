@@ -154,7 +154,7 @@ func printReports(reports []*check.Report, baselines map[string]*check.Report, a
 	}
 	switch {
 	case tui:
-		runTUI(reports[0], os.Stdin, os.Stdout)
+		runTUI(reports[0])
 	case asJSON:
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
