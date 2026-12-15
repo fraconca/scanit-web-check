@@ -13,6 +13,10 @@ network security, monitoring and defense of servers and networks.
 ## Usage
 
 ```bash
+# No Go required: prebuilt binary for macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/fraconca/scanit-web-check/main/install.sh | sh
+
+# Or with Go installed
 go install github.com/fraconca/scanit-web-check/cmd/scanit-web-check@latest
 
 scanit-web-check example.com
