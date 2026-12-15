@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
 ### Changed
 
 - The `--tui` dashboard is now a full-screen Charm interface (Bubble Tea, Lip Gloss, Huh): arrow-key and vim navigation through findings with explanations, and an export form with all six formats.
