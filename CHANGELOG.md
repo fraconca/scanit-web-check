@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The `--tui` dashboard is now a full-screen Charm interface (Bubble Tea, Lip Gloss, Huh): arrow-key and vim navigation through findings with explanations, and an export form with all six formats.
+
+### Added
+
+- `scanit-web-check update` self-update: downloads the latest release for your platform, verifies its SHA-256 checksum and replaces the running binary in place.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

@@ -20,6 +20,9 @@ import (
 const version = "0.3.0"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "update" {
+		os.Exit(runUpdate())
+	}
 	if len(os.Args) > 1 && os.Args[1] == "history" {
 		runHistory(os.Args[2:])
 		return
@@ -40,10 +43,10 @@ func main() {
 		active      = flag.Bool("active", false, "also probe classic exposed files (.env, .git/config, backups); only on sites you own or may test")
 	)
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: scanit-web-check [flags] <domain-or-url> [more targets...]\n       scanit-web-check history <domain>\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: scanit-web-check [flags] <domain-or-url> [more targets...]\n       scanit-web-check history <domain>\n       scanit-web-check update\n\n")
 		fmt.Fprintf(os.Stderr, "Checks the public security posture of a website: response headers,\ncookie flags, TLS and DNS email authentication (SPF/DMARC).\n\nFlags:\n")
 		flag.PrintDefaults()
-		fmt.Fprintf(os.Stderr, "\nExamples:\n  scanit-web-check example.com\n  scanit-web-check --tui example.com\n  scanit-web-check --export csv example.com\n  scanit-web-check --file clientes.txt --export csv\n  scanit-web-check --baseline last.json --quiet --file clientes.txt\n  scanit-web-check --history example.com\n  scanit-web-check history example.com\n")
+		fmt.Fprintf(os.Stderr, "\nExamples:\n  scanit-web-check example.com\n  scanit-web-check --tui example.com\n  scanit-web-check --export csv example.com\n  scanit-web-check --file clientes.txt --export csv\n  scanit-web-check --baseline last.json --quiet --file clientes.txt\n  scanit-web-check --history example.com\n  scanit-web-check history example.com\n  scanit-web-check update\n")
 	}
 	flag.Parse()
 
@@ -151,7 +154,7 @@ func printReports(reports []*check.Report, baselines map[string]*check.Report, a
 	}
 	switch {
 	case tui:
-		runTUI(reports[0], os.Stdin, os.Stdout)
+		runTUI(reports[0])
 	case asJSON:
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
