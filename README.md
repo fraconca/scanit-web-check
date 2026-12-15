@@ -23,6 +23,8 @@ scanit-web-check example.com
 scanit-web-check --json https://example.com
 scanit-web-check --timeout 5s example.com
 scanit-web-check --fail-under 80 example.com
+scanit-web-check --tui example.com
+scanit-web-check --export csv example.com
 ```
 
 Example output:
@@ -53,6 +55,13 @@ Status: 200   Score: 38/100   Grade: F
 For CI gates, `--fail-under N` exits with code 3 when the score is below
 `N` (1 is a runtime error, 2 is a usage error), so a pipeline can block a
 deploy that drops the public posture under an agreed floor.
+
+For a human at a terminal, `--tui` shows a coloured dashboard with the
+score bar and findings grouped failures first, plus a menu to export the
+scan. Exports also work headless: `--export csv|json|txt` writes
+`scanit-<host>-<date>.<format>` in the current directory, or the path
+given by `--output`, so a scan can be shared or archived. The CSV has one
+row per finding with the scan context on every row.
 
 Findings are scored 0-100 with an A-F grade. Failed findings deduct points
 by severity: high 25, medium 10, low 4. The score is a triage signal, not

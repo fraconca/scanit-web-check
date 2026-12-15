@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--tui` interactive dashboard: coloured score bar, findings grouped
+  failures first, and an export menu.
+- `--export csv|json|txt` with optional `--output`, writing
+  `scanit-<host>-<date>.<format>` by default so scans can be shared.
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
