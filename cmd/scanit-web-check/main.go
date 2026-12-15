@@ -18,21 +18,26 @@ const version = "0.1.0"
 
 func main() {
 	var (
-		asJSON  = flag.Bool("json", false, "print the report as JSON")
-		timeout = flag.Duration("timeout", 10*time.Second, "request timeout")
-		showVer = flag.Bool("version", false, "print version and exit")
+		asJSON    = flag.Bool("json", false, "print the report as JSON")
+		timeout   = flag.Duration("timeout", 10*time.Second, "request timeout")
+		showVer   = flag.Bool("version", false, "print version and exit")
+		failUnder = flag.Int("fail-under", 0, "exit with code 3 when the score is below this threshold (0-100, for CI gates)")
 	)
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: scanit-web-check [flags] <domain-or-url>\n\n")
 		fmt.Fprintf(os.Stderr, "Checks the public security posture of a website: response headers,\ncookie flags, TLS and DNS email authentication (SPF/DMARC).\n\nFlags:\n")
 		flag.PrintDefaults()
-		fmt.Fprintf(os.Stderr, "\nExamples:\n  scanit-web-check example.com\n  scanit-web-check --json https://example.com\n")
+		fmt.Fprintf(os.Stderr, "\nExamples:\n  scanit-web-check example.com\n  scanit-web-check --json https://example.com\n  scanit-web-check --fail-under 80 example.com\n")
 	}
 	flag.Parse()
 
 	if *showVer {
 		fmt.Println("scanit-web-check v" + version)
 		return
+	}
+	if *failUnder < 0 || *failUnder > 100 {
+		fmt.Fprintln(os.Stderr, "error: --fail-under must be between 0 and 100")
+		os.Exit(2)
 	}
 	if flag.NArg() != 1 {
 		flag.Usage()
@@ -52,9 +57,23 @@ func main() {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			os.Exit(1)
 		}
-		return
+	} else {
+		printText(report)
 	}
-	printText(report)
+	if code := exitCode(report.Score, *failUnder); code != 0 {
+		fmt.Fprintf(os.Stderr, "score %d is below the --fail-under threshold %d\n", report.Score, *failUnder)
+		os.Exit(code)
+	}
+}
+
+// exitCode returns 3 when a CI threshold is set and the score falls below
+// it. A threshold of 0 disables the gate, so plain runs always exit 0
+// after a successful check.
+func exitCode(score, failUnder int) int {
+	if failUnder > 0 && score < failUnder {
+		return 3
+	}
+	return 0
 }
 
 func printText(r *check.Report) {
