@@ -18,6 +18,7 @@ go install github.com/fraconca/scanit-web-check/cmd/scanit-web-check@latest
 scanit-web-check example.com
 scanit-web-check --json https://example.com
 scanit-web-check --timeout 5s example.com
+scanit-web-check --fail-under 80 example.com
 ```
 
 Example output:
@@ -45,6 +46,10 @@ Status: 200   Score: 38/100   Grade: F
 - **DNS email authentication**: SPF presence and permissive `+all`/`?all`,
   DMARC presence and monitoring-only `p=none` policies.
 
+For CI gates, `--fail-under N` exits with code 3 when the score is below
+`N` (1 is a runtime error, 2 is a usage error), so a pipeline can block a
+deploy that drops the public posture under an agreed floor.
+
 Findings are scored 0-100 with an A-F grade. Failed findings deduct points
 by severity: high 25, medium 10, low 4. The score is a triage signal, not
 a compliance verdict: a missing header on a static page and on a banking
@@ -66,7 +71,6 @@ go run ./cmd/scanit-web-check example.com
 - TLS certificate chain and hostname details.
 - DKIM selector probing for common selectors.
 - Multiple targets from a file, for fleet checks.
-- Exit code threshold flag for CI gates.
 
 ## License
 

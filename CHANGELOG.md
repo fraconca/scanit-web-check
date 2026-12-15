@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--fail-under N` flag for CI gates: exits with code 3 when the score is
+  below the threshold, distinct from runtime (1) and usage (2) errors.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
