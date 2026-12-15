@@ -25,6 +25,10 @@ scanit-web-check --timeout 5s example.com
 scanit-web-check --fail-under 80 example.com
 scanit-web-check --tui example.com
 scanit-web-check --export csv example.com
+scanit-web-check --file clientes.txt --export csv
+scanit-web-check --baseline last.json --quiet --file clientes.txt
+scanit-web-check --history example.com
+scanit-web-check history example.com
 ```
 
 Example output:
@@ -62,6 +66,16 @@ scan. Exports also work headless: `--export csv|json|txt` writes
 `scanit-<host>-<date>.<format>` in the current directory, or the path
 given by `--output`, so a scan can be shared or archived. The CSV has one
 row per finding with the scan context on every row.
+
+Checking several sites at once: pass multiple targets or `--file
+clientes.txt` (one per line, `#` comments allowed). Scans run in parallel
+(`--concurrency`, default 5), a worst-first summary table comes first,
+and exports hold every target in one file. `--baseline last.json`
+compares against a previous JSON export and shows score movement, new
+failures and fixed ones per target; a regression exits with code 3.
+`--quiet` prints only regressions, which makes the pair cron-friendly.
+`--history` saves each scan under `~/.scanit/history/<host>/`, and
+`scanit-web-check history <domain>` lists the score over time.
 
 Findings are scored 0-100 with an A-F grade. Failed findings deduct points
 by severity: high 25, medium 10, low 4. The score is a triage signal, not
