@@ -61,12 +61,13 @@ func TestRunHardenedSite(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, f := range report.Findings {
-		if !f.Passed {
+		// The httptest certificate is self-signed by construction.
+		if !f.Passed && f.ID != "transport.cert-self-signed" {
 			t.Errorf("unexpected failed finding: %s (%s)", f.ID, f.Detail)
 		}
 	}
-	if report.Grade != "A" || report.Score != 100 {
-		t.Errorf("score = %d grade = %s, want 100/A", report.Score, report.Grade)
+	if report.Grade != "B" || report.Score != 75 {
+		t.Errorf("score = %d grade = %s, want 75/B (self-signed test cert)", report.Score, report.Grade)
 	}
 }
 

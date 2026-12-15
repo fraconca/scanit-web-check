@@ -30,13 +30,14 @@ func main() {
 		showVer     = flag.Bool("version", false, "print version and exit")
 		failUnder   = flag.Int("fail-under", 0, "exit with code 3 when the score is below this threshold (0-100, for CI gates)")
 		tui         = flag.Bool("tui", false, "show the interactive dashboard with export menu (single target)")
-		export      = flag.String("export", "", "export the scan to a file: csv, json or txt")
+		export      = flag.String("export", "", "export the scan to a file: csv, json, txt, html, sarif or junit")
 		output      = flag.String("output", "", "export destination path (default: scanit-<host>-<date>.<format>)")
 		file        = flag.String("file", "", "read targets from a file, one per line, # comments allowed")
 		baseline    = flag.String("baseline", "", "compare against a previous --export json file and show the diff")
 		saveHistory = flag.Bool("history", false, "save each scan under ~/.scanit/history/<host>/")
 		quiet       = flag.Bool("quiet", false, "only print regressions (with --baseline) or failing targets, for cron")
 		concurrency = flag.Int("concurrency", 5, "parallel scans when checking multiple targets")
+		active      = flag.Bool("active", false, "also probe classic exposed files (.env, .git/config, backups); only on sites you own or may test")
 	)
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: scanit-web-check [flags] <domain-or-url> [more targets...]\n       scanit-web-check history <domain>\n\n")
@@ -55,7 +56,7 @@ func main() {
 		os.Exit(2)
 	}
 	if *export != "" && !report.ValidFormat(*export) {
-		fmt.Fprintln(os.Stderr, "error: --export must be csv, json or txt")
+		fmt.Fprintln(os.Stderr, "error: --export must be csv, json, txt, html, sarif or junit")
 		os.Exit(2)
 	}
 	if *concurrency < 1 {
@@ -94,7 +95,7 @@ func main() {
 		}
 	}
 
-	reports, failures := scanAll(targets, *timeout, *concurrency)
+	reports, failures := scanAll(targets, *timeout, *concurrency, *active)
 	for target, err := range failures {
 		fmt.Fprintf(os.Stderr, "error: %s: %v\n", target, err)
 	}
@@ -196,7 +197,7 @@ func printReports(reports []*check.Report, baselines map[string]*check.Report, a
 	return regressed
 }
 
-func scanAll(targets []string, timeout time.Duration, concurrency int) ([]*check.Report, map[string]error) {
+func scanAll(targets []string, timeout time.Duration, concurrency int, active bool) ([]*check.Report, map[string]error) {
 	type result struct {
 		target string
 		rep    *check.Report
@@ -210,7 +211,7 @@ func scanAll(targets []string, timeout time.Duration, concurrency int) ([]*check
 		go func() {
 			defer wg.Done()
 			for target := range jobs {
-				rep, err := check.Run(context.Background(), target, check.Options{Timeout: timeout})
+				rep, err := check.Run(context.Background(), target, check.Options{Timeout: timeout, Active: active})
 				results <- result{target, rep, err}
 			}
 		}()

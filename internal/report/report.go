@@ -27,7 +27,7 @@ const (
 // ValidFormat reports whether format is one Export understands.
 func ValidFormat(format string) bool {
 	switch strings.ToLower(format) {
-	case FormatCSV, FormatJSON, FormatTXT:
+	case FormatCSV, FormatJSON, FormatTXT, FormatHTML, FormatSARIF, FormatJUnit:
 		return true
 	}
 	return false
@@ -122,7 +122,11 @@ func DefaultFilename(r *check.Report, format string) string {
 		}
 		return '-'
 	}, host)
-	return fmt.Sprintf("scanit-%s-%s.%s", host, r.CheckedAt.Format("2006-01-02"), strings.ToLower(format))
+	ext := strings.ToLower(format)
+	if ext == FormatJUnit {
+		ext = "xml"
+	}
+	return fmt.Sprintf("scanit-%s-%s.%s", host, r.CheckedAt.Format("2006-01-02"), ext)
 }
 
 // Export writes the report in format to path. An empty path uses
@@ -130,7 +134,7 @@ func DefaultFilename(r *check.Report, format string) string {
 func Export(r *check.Report, format, path string) (string, error) {
 	format = strings.ToLower(format)
 	if !ValidFormat(format) {
-		return "", fmt.Errorf("unsupported export format %q: use csv, json or txt", format)
+		return "", fmt.Errorf("unsupported export format %q: use csv, json, txt, html, sarif or junit", format)
 	}
 	if path == "" {
 		path = DefaultFilename(r, format)
@@ -147,6 +151,12 @@ func Export(r *check.Report, format, path string) (string, error) {
 		err = JSON(file, r)
 	case FormatTXT:
 		err = Text(file, r)
+	case FormatHTML:
+		err = HTML(file, []*check.Report{r})
+	case FormatSARIF:
+		err = SARIF(file, []*check.Report{r})
+	case FormatJUnit:
+		err = JUnit(file, []*check.Report{r})
 	}
 	if err != nil {
 		return "", err
