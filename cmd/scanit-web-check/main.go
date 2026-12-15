@@ -17,7 +17,7 @@ import (
 	"github.com/fraconca/scanit-web-check/internal/report"
 )
 
-const version = "0.3.0"
+const version = "0.4.0"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "update" {
