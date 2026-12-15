@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -51,7 +52,15 @@ type Options struct {
 	Client  *http.Client // optional, for tests
 	// LookupTXT resolves DNS TXT records. Optional, for tests.
 	LookupTXT func(ctx context.Context, name string) ([]string, error)
+	// LookupDoH resolves record types the stdlib resolver hides (CAA, DS).
+	// Optional, for tests. Nil uses Cloudflare DNS-over-HTTPS.
+	LookupDoH func(ctx context.Context, name, recordType string) (bool, []string, error)
+	// Active enables exposed-file probing. Only use it on sites you own
+	// or are authorized to test.
+	Active bool
 }
+
+const userAgent = "scanit-web-check (+https://github.com/fraconca/scanit-web-check)"
 
 // NormalizeTarget accepts "example.com" or a full URL and returns a URL.
 // Bare domains default to https.
@@ -85,9 +94,21 @@ func Run(ctx context.Context, target string, opts Options) (*Report, error) {
 	if opts.Timeout <= 0 {
 		opts.Timeout = 10 * time.Second
 	}
-	client := opts.Client
-	if client == nil {
-		client = &http.Client{Timeout: opts.Timeout}
+	baseClient := opts.Client
+	if baseClient == nil {
+		baseClient = &http.Client{Timeout: opts.Timeout}
+	}
+	chain := &redirectChain{}
+	client := *baseClient
+	previousRedirect := client.CheckRedirect
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if err := chain.checkRedirect(req, via); err != nil {
+			return err
+		}
+		if previousRedirect != nil {
+			return previousRedirect(req, via)
+		}
+		return nil
 	}
 	lookupTXT := opts.LookupTXT
 	if lookupTXT == nil {
@@ -101,7 +122,7 @@ func Run(ctx context.Context, target string, opts Options) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "scanit-web-check/0.1 (+https://github.com/fraconca/scanit-web-check)")
+	req.Header.Set("User-Agent", userAgent)
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -115,10 +136,23 @@ func Run(ctx context.Context, target string, opts Options) (*Report, error) {
 		Status:    resp.StatusCode,
 		CheckedAt: time.Now().UTC(),
 	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
+	doh := opts.LookupDoH
+	if doh == nil && opts.Client == nil {
+		doh = dohQuery
+	}
 	report.Findings = append(report.Findings, checkTransport(resp)...)
+	report.Findings = append(report.Findings, checkRedirects(chain, u.String(), report.FinalURL)...)
+	report.Findings = append(report.Findings, checkHTTPUpgrade(ctx, baseClient, resp.Request.URL, opts.Timeout)...)
+	report.Findings = append(report.Findings, checkTLSDetail(resp.TLS, resp.Request.URL.Hostname())...)
 	report.Findings = append(report.Findings, checkHeaders(resp.Header)...)
 	report.Findings = append(report.Findings, checkCookies(resp.Cookies(), resp.Request.URL.Scheme == "https")...)
 	report.Findings = append(report.Findings, checkDNS(ctx, resp.Request.URL.Hostname(), lookupTXT)...)
+	report.Findings = append(report.Findings, checkEmailDNS(ctx, resp.Request.URL.Hostname(), lookupTXT, doh)...)
+	report.Findings = append(report.Findings, fingerprint(resp.Header, body)...)
+	if opts.Active {
+		report.Findings = append(report.Findings, checkExposedFiles(ctx, baseClient, resp.Request.URL, opts.Timeout)...)
+	}
 	report.Score, report.Grade = Score(report.Findings)
 	return report, nil
 }

@@ -121,13 +121,17 @@ func truncate(s string, n int) string {
 func ExportMany(reports []*check.Report, format, path string) (string, error) {
 	format = strings.ToLower(format)
 	if !ValidFormat(format) {
-		return "", fmt.Errorf("unsupported export format %q: use csv, json or txt", format)
+		return "", fmt.Errorf("unsupported export format %q: use csv, json, txt, html, sarif or junit", format)
 	}
 	if len(reports) == 1 {
 		return Export(reports[0], format, path)
 	}
 	if path == "" {
-		path = fmt.Sprintf("scanit-batch-%s.%s", time.Now().Format("2006-01-02"), format)
+		ext := format
+		if ext == FormatJUnit {
+			ext = "xml"
+		}
+		path = fmt.Sprintf("scanit-batch-%s.%s", time.Now().Format("2006-01-02"), ext)
 	}
 	file, err := os.Create(path)
 	if err != nil {
@@ -152,6 +156,12 @@ func ExportMany(reports []*check.Report, format, path string) (string, error) {
 		}
 		cw.Flush()
 		err = cw.Error()
+	case FormatHTML:
+		err = HTML(file, reports)
+	case FormatSARIF:
+		err = SARIF(file, reports)
+	case FormatJUnit:
+		err = JUnit(file, reports)
 	case FormatTXT:
 		for i, r := range reports {
 			if i > 0 {
