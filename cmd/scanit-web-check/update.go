@@ -7,7 +7,6 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -19,7 +18,7 @@ import (
 	"time"
 )
 
-const releaseAPI = "https://api.github.com/repos/fraconca/scanit-web-check/releases/latest"
+const latestReleaseURL = "https://github.com/fraconca/scanit-web-check/releases/latest"
 
 // runUpdate replaces the running binary with the latest GitHub release,
 // after verifying its SHA-256 checksum. Nobody should need to remember
@@ -67,27 +66,28 @@ func runUpdate() int {
 }
 
 func latestVersion(client *http.Client) (string, error) {
-	req, err := http.NewRequest(http.MethodGet, releaseAPI, nil)
+	// The releases/latest redirect avoids the unauthenticated GitHub API
+	// rate limit, which shared IPs hit quickly.
+	noFollow := *client
+	noFollow.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	req, err := http.NewRequest(http.MethodHead, latestReleaseURL, nil)
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "scanit-web-check/"+version)
-	resp, err := client.Do(req)
+	resp, err := noFollow.Do(req)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("GitHub API returned %s", resp.Status)
+	location := resp.Header.Get("Location")
+	idx := strings.LastIndex(location, "/tag/v")
+	if idx < 0 {
+		return "", fmt.Errorf("unexpected redirect from %s: %s", latestReleaseURL, location)
 	}
-	var payload struct {
-		TagName string `json:"tag_name"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
-		return "", err
-	}
-	return strings.TrimPrefix(payload.TagName, "v"), nil
+	return location[idx+len("/tag/v"):], nil
 }
 
 func assetName() string {
