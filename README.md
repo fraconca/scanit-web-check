@@ -108,9 +108,16 @@ to move, `e` to export, `q` to quit.
   `s2`, `dkim`, `smtp`), MTA-STS, CAA and DNSSEC validation. CAA and DS
   records are read over DNS-over-HTTPS because the standard resolver does
   not expose those record types.
-- **Fingerprint**: stack markers from headers and page source (server,
-  generator, WordPress, Shopify, Next.js, React and friends), so versions
-  can be cross-checked against known CVEs. Informational only.
+- **Fingerprint**: stack markers from headers, session-cookie names and
+  page source: server and generator banners, platforms (Cloudflare,
+  CloudFront, Vercel, Netlify), frameworks by their runtime globals and
+  asset paths (WordPress and WooCommerce, Shopify, Next.js, Nuxt,
+  SvelteKit, Gatsby, Remix, Astro, React, Vue.js, Angular with its
+  version, Drupal, Joomla, Magento) and back ends by session cookie
+  (Laravel, PHP, Java, Express, ASP.NET). Markers are specific paths and
+  globals, never bare product names, so a page that merely mentions a
+  framework is not reported as running it. Versions can then be
+  cross-checked against known CVEs. Informational only.
 - **Exposed files (opt-in)**: with `--active`, probes `/.env`,
   `/.git/config`, `/wp-config.php.bak`, `/backup.zip`, `/phpinfo.php` and
   `/.DS_Store`, ignoring HTML catch-all routes to avoid false positives.
@@ -295,7 +302,7 @@ macOS, Linux and Windows with SHA-256 checksums.
 ## Roadmap
 
 - Compare-tag and release automation in CI once workflow permissions allow.
-- More fingerprint rules and version-to-CVE matching.
+- Version-to-CVE matching for fingerprinted stacks.
 - Authenticated checks for staging environments.
 
 ## License
