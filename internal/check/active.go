@@ -6,7 +6,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 )
@@ -66,62 +65,4 @@ func checkExposedFiles(ctx context.Context, client *http.Client, base *url.URL, 
 		})
 	}
 	return out
-}
-
-var generatorRe = regexp.MustCompile(`(?i)<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']`)
-
-// fingerprint identifies the stack from headers and page markers. It is
-// informational: knowing the version is what lets a defender match CVEs.
-func fingerprint(h http.Header, body []byte) []Finding {
-	var tech []string
-	add := func(name string) {
-		for _, t := range tech {
-			if t == name {
-				return
-			}
-		}
-		tech = append(tech, name)
-	}
-	if v := h.Get("Server"); v != "" {
-		add("Server: " + v)
-	}
-	if v := h.Get("X-Powered-By"); v != "" {
-		add("X-Powered-By: " + v)
-	}
-	if v := h.Get("X-Generator"); v != "" {
-		add("Generator: " + v)
-	}
-	page := string(body)
-	if m := generatorRe.FindStringSubmatch(page); m != nil {
-		add("Generator: " + m[1])
-	}
-	markers := []struct{ needle, name string }{
-		{"wp-content/", "WordPress"},
-		{"cdn.shopify.com", "Shopify"},
-		{"__NEXT_DATA__", "Next.js"},
-		{"data-reactroot", "React"},
-		{"ng-version", "Angular"},
-		{"vue", "Vue.js"},
-		{"/sites/default/files/", "Drupal"},
-		{"Joomla!", "Joomla"},
-		{"laravel", "Laravel"},
-		{"astro", "Astro"},
-	}
-	lower := strings.ToLower(page)
-	for _, marker := range markers {
-		if strings.Contains(lower, strings.ToLower(marker.needle)) {
-			add(marker.name)
-		}
-	}
-	if len(tech) == 0 {
-		return []Finding{{
-			ID: "fingerprint.tech", Severity: SeverityInfo, Passed: true,
-			Title: "Technology fingerprint", Detail: "No stack markers found in headers or page source.",
-		}}
-	}
-	return []Finding{{
-		ID: "fingerprint.tech", Severity: SeverityInfo, Passed: true,
-		Title:  "Technology fingerprint",
-		Detail: "Detected: " + strings.Join(tech, "; ") + ". Cross-check versions against known CVEs.",
-	}}
 }

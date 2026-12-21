@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- More fingerprint rules: platforms by response header (Cloudflare,
+  Amazon CloudFront, Vercel, Netlify), back ends by session-cookie name
+  (Laravel, PHP, Java, Express, ASP.NET), and frameworks by runtime
+  globals and asset paths (WooCommerce, Nuxt, SvelteKit, Gatsby, Remix,
+  Magento, Angular with its version).
+
+### Fixed
+
+- Fingerprint false positives: bare product names in page text no
+  longer count as stack markers ("revue" is not Vue.js, an astronaut is
+  not Astro), and the generator meta tag is now read in either
+  attribute order.
+
 ## [0.4.1] - 2026-12-16
 
 ### Fixed
