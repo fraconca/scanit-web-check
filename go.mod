@@ -1,4 +1,4 @@
-module github.com/scanitsec/scanit-web-checks
+module github.com/scanitsec/webcheck
 
 go 1.24.0
 

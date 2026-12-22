@@ -20,7 +20,7 @@ and architecture, downloads the release binary, verifies its SHA-256
 checksum and installs it to `~/.local/bin`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/scanitsec/scanit-web-checks/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/scanitsec/webcheck/main/install.sh | sh
 ```
 
 Options: pin a version with `VERSION=v0.2.0`, or choose the destination
@@ -30,7 +30,7 @@ with `INSTALL_DIR=/usr/local/bin`. If the destination is not on your
 With Go installed:
 
 ```bash
-go install github.com/scanitsec/scanit-web-checks/cmd/scanit-web-check@latest
+go install github.com/scanitsec/webcheck/cmd/scanit-web-check@latest
 ```
 
 Note that `go install` puts the binary in `~/go/bin`, which is not on the
@@ -42,7 +42,7 @@ source ~/.zshrc
 ```
 
 Windows binaries are on the
-[releases page](https://github.com/scanitsec/scanit-web-checks/releases).
+[releases page](https://github.com/scanitsec/webcheck/releases).
 
 ## Quick start
 
@@ -251,7 +251,7 @@ In GitHub Actions:
 ```yaml
 - name: Security posture gate
   run: |
-    curl -fsSL https://raw.githubusercontent.com/scanitsec/scanit-web-checks/main/install.sh | sh
+    curl -fsSL https://raw.githubusercontent.com/scanitsec/webcheck/main/install.sh | sh
     ~/.local/bin/scanit-web-check --fail-under 80 https://staging.example.com
 ```
 
@@ -317,7 +317,7 @@ macOS, Linux and Windows with SHA-256 checksums.
 ## Support
 
 Bugs and feature requests go to the
-[issue tracker](https://github.com/scanitsec/scanit-web-checks/issues)
+[issue tracker](https://github.com/scanitsec/webcheck/issues)
 of this repository.
 
 ## License

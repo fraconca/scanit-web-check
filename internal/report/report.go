@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/scanitsec/scanit-web-checks/internal/check"
+	"github.com/scanitsec/webcheck/internal/check"
 )
 
 // Formats supported by Export.

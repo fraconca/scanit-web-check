@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The repository moved to the scanitsec organization. The installer,
   the `update` command, the SARIF export URI, the HTTP user agent and
-  the Go module path now point to scanitsec/scanit-web-checks instead
+  the Go module path now point to scanitsec/webcheck instead
   of relying on the old address redirecting.
 
 ### Fixed

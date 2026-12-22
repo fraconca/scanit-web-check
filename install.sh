@@ -1,10 +1,10 @@
 #!/bin/sh
 # Install scanit-web-check from the latest GitHub release.
-# Usage: curl -fsSL https://raw.githubusercontent.com/scanitsec/scanit-web-checks/main/install.sh | sh
+# Usage: curl -fsSL https://raw.githubusercontent.com/scanitsec/webcheck/main/install.sh | sh
 # Override the destination with INSTALL_DIR=/some/dir, pin a version with VERSION=v0.1.0.
 set -eu
 
-REPO="scanitsec/scanit-web-checks"
+REPO="scanitsec/webcheck"
 VERSION="${VERSION:-latest}"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 

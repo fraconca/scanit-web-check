@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const latestReleaseURL = "https://github.com/scanitsec/scanit-web-checks/releases/latest"
+const latestReleaseURL = "https://github.com/scanitsec/webcheck/releases/latest"
 
 // runUpdate replaces the running binary with the latest GitHub release,
 // after verifying its SHA-256 checksum. Nobody should need to remember
@@ -37,7 +37,7 @@ func runUpdate() int {
 	fmt.Printf("Updating scanit-web-check v%s -> v%s\n", version, latest)
 
 	asset := assetName()
-	base := "https://github.com/scanitsec/scanit-web-checks/releases/download/v" + latest + "/"
+	base := "https://github.com/scanitsec/webcheck/releases/download/v" + latest + "/"
 	archive, err := download(client, base+asset)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error: downloading release:", err)

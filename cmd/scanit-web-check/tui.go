@@ -8,8 +8,8 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/scanitsec/scanit-web-checks/internal/check"
-	"github.com/scanitsec/scanit-web-checks/internal/report"
+	"github.com/scanitsec/webcheck/internal/check"
+	"github.com/scanitsec/webcheck/internal/report"
 )
 
 // Charm TUI: Bubble Tea drives the program, Lip Gloss styles it and Huh
