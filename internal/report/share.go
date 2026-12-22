@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/scanitsec/scanit-web-checks/internal/check"
+	"github.com/scanitsec/webcheck/internal/check"
 )
 
 // Extra export formats for sharing: a client-ready HTML page, SARIF for
@@ -132,7 +132,7 @@ func SARIF(w io.Writer, reports []*check.Report) error {
 		Schema:  "https://json.schemastore.org/sarif-2.1.0.json",
 		Version: "2.1.0",
 		Runs: []sarifRun{{
-			Tool:    sarifTool{Driver: sarifDriver{Name: "scanit-web-check", InformationURI: "https://github.com/scanitsec/scanit-web-checks", Rules: ruleList}},
+			Tool:    sarifTool{Driver: sarifDriver{Name: "scanit-web-check", InformationURI: "https://github.com/scanitsec/webcheck", Rules: ruleList}},
 			Results: results,
 		}},
 	}

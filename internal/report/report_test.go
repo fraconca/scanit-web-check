@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/scanitsec/scanit-web-checks/internal/check"
+	"github.com/scanitsec/webcheck/internal/check"
 )
 
 func sampleReport() *check.Report {

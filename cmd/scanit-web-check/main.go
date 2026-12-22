@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/scanitsec/scanit-web-checks/internal/check"
-	"github.com/scanitsec/scanit-web-checks/internal/report"
+	"github.com/scanitsec/webcheck/internal/check"
+	"github.com/scanitsec/webcheck/internal/report"
 )
 
 const version = "0.5.0"

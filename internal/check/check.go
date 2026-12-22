@@ -60,7 +60,7 @@ type Options struct {
 	Active bool
 }
 
-const userAgent = "scanit-web-check (+https://github.com/scanitsec/scanit-web-checks)"
+const userAgent = "scanit-web-check (+https://github.com/scanitsec/webcheck)"
 
 // NormalizeTarget accepts "example.com" or a full URL and returns a URL.
 // Bare domains default to https.
