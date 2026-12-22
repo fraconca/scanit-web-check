@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- SECURITY.md with the vulnerability reporting policy: private
+  reporting through the repository Security tab, latest release only.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
