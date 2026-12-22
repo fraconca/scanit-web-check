@@ -1,4 +1,4 @@
-# scanit-web-check
+# web-check
 
 A small Go CLI that checks the **public security posture** of a website and
 turns it into a scored, shareable report: security headers, cookie flags,
