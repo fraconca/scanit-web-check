@@ -3,6 +3,8 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -38,6 +40,28 @@ func TestCompareVersions(t *testing.T) {
 		if got := compareVersions(c.a, c.b); got != c.want {
 			t.Errorf("compareVersions(%q, %q) = %d, want %d", c.a, c.b, got, c.want)
 		}
+	}
+}
+
+func TestLatestVersionFollowsOwnerMove(t *testing.T) {
+	// A repository transfer inserts one hop: old owner releases/latest
+	// redirects to the new owner's releases/latest, which then redirects
+	// to the tag. Update must follow both.
+	mux := http.NewServeMux()
+	mux.HandleFunc("/old/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/new/releases/latest", http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("/new/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/new/releases/tag/v9.9.9", http.StatusFound)
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	got, err := latestVersionFrom(srv.Client(), srv.URL+"/old/releases/latest")
+	if err != nil {
+		t.Fatalf("latestVersionFrom: %v", err)
+	}
+	if got != "9.9.9" {
+		t.Errorf("latestVersionFrom = %q, want 9.9.9", got)
 	}
 }
 

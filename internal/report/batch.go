@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fraconca/scanit-web-check/internal/check"
+	"github.com/scanitsec/scanit-web-checks/internal/check"
 )
 
 // HostKey normalises a target or final URL to its host, for matching a

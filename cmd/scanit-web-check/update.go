@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const latestReleaseURL = "https://github.com/fraconca/scanit-web-check/releases/latest"
+const latestReleaseURL = "https://github.com/scanitsec/scanit-web-checks/releases/latest"
 
 // runUpdate replaces the running binary with the latest GitHub release,
 // after verifying its SHA-256 checksum. Nobody should need to remember
@@ -37,7 +37,7 @@ func runUpdate() int {
 	fmt.Printf("Updating scanit-web-check v%s -> v%s\n", version, latest)
 
 	asset := assetName()
-	base := "https://github.com/fraconca/scanit-web-check/releases/download/v" + latest + "/"
+	base := "https://github.com/scanitsec/scanit-web-checks/releases/download/v" + latest + "/"
 	archive, err := download(client, base+asset)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error: downloading release:", err)
@@ -66,28 +66,44 @@ func runUpdate() int {
 }
 
 func latestVersion(client *http.Client) (string, error) {
+	return latestVersionFrom(client, latestReleaseURL)
+}
+
+func latestVersionFrom(client *http.Client, url string) (string, error) {
 	// The releases/latest redirect avoids the unauthenticated GitHub API
-	// rate limit, which shared IPs hit quickly.
+	// rate limit, which shared IPs hit quickly. Follow the chain by
+	// hand: if the repository ever moves to another owner, GitHub first
+	// redirects to the new owner's releases/latest and only then to the
+	// tag, and update must survive that hop.
 	noFollow := *client
 	noFollow.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		return http.ErrUseLastResponse
 	}
-	req, err := http.NewRequest(http.MethodHead, latestReleaseURL, nil)
-	if err != nil {
-		return "", err
+	for hop := 0; hop < 5; hop++ {
+		req, err := http.NewRequest(http.MethodHead, url, nil)
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set("User-Agent", "scanit-web-check/"+version)
+		resp, err := noFollow.Do(req)
+		if err != nil {
+			return "", err
+		}
+		resp.Body.Close()
+		location := resp.Header.Get("Location")
+		if idx := strings.LastIndex(location, "/tag/v"); idx >= 0 {
+			return location[idx+len("/tag/v"):], nil
+		}
+		if location == "" {
+			return "", fmt.Errorf("unexpected response from %s: %s", url, resp.Status)
+		}
+		next, err := resp.Location()
+		if err != nil {
+			return "", fmt.Errorf("unexpected redirect from %s: %s", url, location)
+		}
+		url = next.String()
 	}
-	req.Header.Set("User-Agent", "scanit-web-check/"+version)
-	resp, err := noFollow.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	location := resp.Header.Get("Location")
-	idx := strings.LastIndex(location, "/tag/v")
-	if idx < 0 {
-		return "", fmt.Errorf("unexpected redirect from %s: %s", latestReleaseURL, location)
-	}
-	return location[idx+len("/tag/v"):], nil
+	return "", fmt.Errorf("too many redirects checking %s", latestReleaseURL)
 }
 
 func assetName() string {
