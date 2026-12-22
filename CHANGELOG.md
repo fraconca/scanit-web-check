@@ -15,8 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   globals and asset paths (WooCommerce, Nuxt, SvelteKit, Gatsby, Remix,
   Magento, Angular with its version).
 
+### Changed
+
+- The repository moved to the scanitsec organization. The installer,
+  the `update` command, the SARIF export URI, the HTTP user agent and
+  the Go module path now point to scanitsec/scanit-web-checks instead
+  of relying on the old address redirecting.
+
 ### Fixed
 
+- `update` now follows the full redirect chain when checking the
+  latest release, so a future repository move cannot break it the way
+  this one broke older builds. Installs from before the move need the
+  install one-liner re-run once; no uninstall, and history is kept.
 - Fingerprint false positives: bare product names in page text no
   longer count as stack markers ("revue" is not Vue.js, an astronaut is
   not Astro), and the generator meta tag is now read in either

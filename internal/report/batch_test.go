@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fraconca/scanit-web-check/internal/check"
+	"github.com/scanitsec/scanit-web-checks/internal/check"
 )
 
 func TestCompare(t *testing.T) {
